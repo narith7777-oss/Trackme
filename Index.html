@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>បញ្ជីដឹកជញ្ជូន — Manifest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#141b24;
+    --surface:#1e2833;
+    --surface-2:#26323e;
+    --line:rgba(242,169,59,0.28);
+    --accent:#f2a93b;
+    --accent-ink:#8a5a12;
+    --teal:#46c7b8;
+    --teal-ink:#0f4f48;
+    --text:#eceff2;
+    --muted:#8c9bae;
+    --danger:#e4572e;
+    --radius:14px;
+    --shadow: 0 10px 30px rgba(0,0,0,0.35);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(1200px 500px at 50% -10%, rgba(242,169,59,0.08), transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-family:'Kantumruy Pro', sans-serif;
+    min-height:100vh;
+    padding-bottom:100px;
+  }
+  .mono{ font-family:'JetBrains Mono', monospace; letter-spacing:0.02em; }
+
+  header{
+    padding:28px 20px 18px;
+    position:relative;
+  }
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.18em;
+    color:var(--accent);
+    text-transform:uppercase;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .eyebrow::before{
+    content:"";
+    width:18px;height:1px;background:var(--accent);
+  }
+  h1{
+    font-size:26px;
+    font-weight:700;
+    margin:8px 0 2px;
+    letter-spacing:-0.01em;
+  }
+  .sub{ color:var(--muted); font-size:13.5px; }
+
+  .stats{
+    display:flex; gap:10px;
+    padding:0 20px 6px;
+    overflow-x:auto;
+  }
+  .stat{
+    flex:1;
+    min-width:88px;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:10px 12px;
+    text-align:center;
+  }
+  .stat b{ display:block; font-family:'JetBrains Mono',monospace; font-size:20px; }
+  .stat span{ font-size:11px; color:var(--muted); }
+
+  main{ padding:16px 20px 0; }
+
+  .empty{
+    text-align:center;
+    color:var(--muted);
+    padding:60px 20px;
+    border:1px dashed var(--line);
+    border-radius:var(--radius);
+    margin-top:12px;
+    font-size:13.5px;
+  }
+
+  .ticket{
+    position:relative;
+    background:var(--surface);
+    border-radius:var(--radius);
+    margin-bottom:14px;
+    box-shadow:var(--shadow);
+    overflow:hidden;
+    border:1px solid rgba(255,255,255,0.04);
+  }
+  .ticket-body{
+    padding:16px 16px 14px;
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+  }
+  .ticket-id{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    color:var(--accent);
+    letter-spacing:0.06em;
+  }
+  .ticket-item{ font-size:17px; font-weight:600; margin:4px 0 6px; }
+  .ticket-meta{ color:var(--muted); font-size:13px; line-height:1.5; }
+  .badge{
+    align-self:flex-start;
+    font-family:'JetBrains Mono',monospace;
+    font-size:10.5px;
+    letter-spacing:0.06em;
+    padding:5px 9px;
+    border-radius:999px;
+    white-space:nowrap;
+    text-transform:uppercase;
+  }
+  .badge.pending{ background:rgba(140,155,174,0.15); color:var(--muted); }
+  .badge.out{ background:rgba(242,169,59,0.16); color:var(--accent); }
+  .badge.done{ background:rgba(70,199,184,0.16); color:var(--teal); }
+
+  .perf{
+    height:1px;
+    background-image:repeating-linear-gradient(to right, var(--line) 0 6px, transparent 6px 12px);
+    margin:0 16px;
+  }
+
+  .ticket-actions{
+    display:flex;
+    gap:10px;
+    padding:12px 16px 16px;
+  }
+  .btn{
+    flex:1;
+    border:none;
+    border-radius:10px;
+    padding:11px 12px;
+    font-family:'Kantumruy Pro',sans-serif;
+    font-size:14px;
+    font-weight:600;
+    cursor:pointer;
+    transition:transform .12s ease, opacity .12s ease;
+  }
+  .btn:active{ transform:scale(0.97); }
+  .btn:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+  .btn-ghost{ background:var(--surface-2); color:var(--text); }
+  .btn-accent{ background:var(--accent); color:#241705; }
+  .btn-teal{ background:var(--teal); color:#062824; }
+  .btn-danger-outline{ background:transparent; color:var(--danger); border:1px solid rgba(228,87,46,0.4); }
+
+  .stamp{
+    position:absolute;
+    top:14px; right:14px;
+    border:2.5px solid var(--teal);
+    color:var(--teal);
+    font-family:'JetBrains Mono',monospace;
+    font-weight:700;
+    font-size:11px;
+    letter-spacing:0.1em;
+    padding:5px 9px;
+    border-radius:6px;
+    transform:rotate(9deg);
+    text-transform:uppercase;
+    background:rgba(70,199,184,0.06);
+    animation:stampIn .35s cubic-bezier(.2,1.4,.4,1);
+  }
+  @keyframes stampIn{
+    0%{ transform:rotate(9deg) scale(1.9); opacity:0; }
+    100%{ transform:rotate(9deg) scale(1); opacity:1; }
+  }
+
+  .proof{
+    display:flex;
+    gap:10px;
+    padding:0 16px 16px;
+    align-items:center;
+  }
+  .proof img{
+    width:56px; height:56px; object-fit:cover;
+    border-radius:8px;
+    border:1px solid var(--line);
+  }
+  .proof-info{ font-size:12.5px; color:var(--muted); line-height:1.5; }
+  .proof-info a{ color:var(--teal); text-decoration:none; font-weight:600; }
+
+  .fab{
+    position:fixed;
+    bottom:22px; left:50%; transform:translateX(-50%);
+    background:var(--accent);
+    color:#241705;
+    border:none;
+    border-radius:999px;
+    padding:14px 26px;
+    font-family:'Kantumruy Pro',sans-serif;
+    font-weight:700;
+    font-size:15px;
+    box-shadow:0 12px 24px rgba(242,169,59,0.28);
+    cursor:pointer;
+    display:flex; align-items:center; gap:8px;
+  }
+  .fab:active{ transform:translateX(-50%) scale(0.96); }
+
+  .sheet-backdrop{
+    position:fixed; inset:0;
+    background:rgba(10,14,18,0.6);
+    backdrop-filter:blur(2px);
+    display:none;
+    align-items:flex-end;
+    z-index:50;
+  }
+  .sheet-backdrop.open{ display:flex; }
+  .sheet{
+    background:var(--surface);
+    width:100%;
+    max-height:88vh;
+    overflow-y:auto;
+    border-radius:20px 20px 0 0;
+    padding:18px 20px 26px;
+    animation:sheetUp .22s ease-out;
+    border-top:1px solid var(--line);
+  }
+  @keyframes sheetUp{ from{ transform:translateY(24px); opacity:0;} to{ transform:translateY(0); opacity:1;} }
+  .sheet-handle{
+    width:36px; height:4px; background:var(--surface-2);
+    border-radius:99px; margin:0 auto 14px;
+  }
+  .sheet h2{ font-size:18px; margin:0 0 14px; }
+
+  label{ display:block; font-size:12.5px; color:var(--muted); margin:14px 0 6px; }
+  input[type=text]{
+    width:100%;
+    background:var(--surface-2);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:11px 12px;
+    color:var(--text);
+    font-family:'Kantumruy Pro',sans-serif;
+    font-size:14.5px;
+  }
+  input[type=text]:focus-visible{ outline:2px solid var(--accent); outline-offset:1px; }
+
+  .sheet-actions{ display:flex; gap:10px; margin-top:20px; }
+
+  .check-block{
+    background:var(--surface-2);
+    border:1px dashed var(--line);
+    border-radius:12px;
+    padding:14px;
+    margin-top:6px;
+  }
+  .check-row{ display:flex; align-items:center; gap:12px; margin-bottom:12px; }
+  .check-row:last-child{ margin-bottom:0; }
+  .check-icon{
+    width:38px; height:38px; border-radius:10px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:17px; flex-shrink:0;
+    background:var(--surface);
+    border:1px solid var(--line);
+  }
+  .check-icon.ok{ background:rgba(70,199,184,0.14); border-color:transparent; color:var(--teal); }
+  .check-text b{ display:block; font-size:13.5px; }
+  .check-text span{ font-size:12px; color:var(--muted); }
+  .photo-preview{
+    width:38px; height:38px; border-radius:10px; object-fit:cover;
+  }
+  .mini-btn{
+    margin-left:auto;
+    background:var(--surface);
+    border:1px solid var(--line);
+    color:var(--text);
+    font-size:12px;
+    padding:7px 11px;
+    border-radius:8px;
+    cursor:pointer;
+    font-family:'Kantumruy Pro',sans-serif;
+  }
+  #cameraInput{ display:none; }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation:none !important; transition:none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">Proof of delivery</div>
+  <h1>បញ្ជីដឹកជញ្ជូន</h1>
+  <div class="sub">ថតរូបផ្ទាល់ + Check-in ទីតាំង ដើម្បីបញ្ជាក់ការដឹកជញ្ជូនរួច</div>
+</header>
+
+<div class="stats">
+  <div class="stat"><b id="statTotal">0</b><span>សរុប</span></div>
+  <div class="stat"><b id="statPending">0</b><span>មិនទាន់ចេញ</span></div>
+  <div class="stat"><b id="statOut">0</b><span>កំពុងដឹក</span></div>
+  <div class="stat"><b id="statDone">0</b><span>បានប្រគល់</span></div>
+</div>
+
+<main id="list"></main>
+
+<button class="fab" onclick="openAddSheet()">+ បន្ថែមការដឹកជញ្ជូន</button>
+
+<!-- Add delivery sheet -->
+<div class="sheet-backdrop" id="addBackdrop">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <h2>ការដឹកជញ្ជូនថ្មី</h2>
+    
+    <label for="fItem">ឈ្មោះទំនិញ</label>
+    <input type="text" id="fItem" placeholder="ឧ. ប្រអប់ឯកសារ">
+    
+    <label for="fRecipient">អ្នកទទួល</label>
+    <input type="text" id="fRecipient" placeholder="ឈ្មោះអ្នកទទួល">
+    
+    <!-- បន្ថែមលេខទូរសព្ទនៅទីនេះ -->
+    <label for="fPhone">លេខទូរសព្ទអ្នកទទួល</label>
+    <input type="text" id="fPhone" placeholder="ឧ. 012 345 678">
+    
+    <label for="fAddress">អាសយដ្ឋាន</label>
+    <input type="text" id="fAddress" placeholder="អាសយដ្ឋានប្រគល់ជូន">
+    
+    <div class="sheet-actions">
+      <button class="btn btn-ghost" onclick="closeAddSheet()">បោះបង់</button>
+      <button class="btn btn-accent" onclick="submitAdd()">រក្សាទុក</button>
+    </div>
+  </div>
+</div>
+
+<!-- Complete delivery sheet -->
+<div class="sheet-backdrop" id="completeBackdrop">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <h2>បញ្ជាក់ការប្រគល់ជូន</h2>
+    <div class="sub" id="completeSubtitle" style="margin-bottom:10px;"></div>
+
+    <div class="check-block">
+      <div class="check-row">
+        <div class="check-icon" id="photoIconWrap">📷</div>
+        <div class="check-text">
+          <b>រូបថតភស្តុតាង</b>
+          <span id="photoStatusText">ត្រូវថតរូបផ្ទាល់ពេលប្រគល់ជូន</span>
+        </div>
+        <button class="mini-btn" onclick="document.getElementById('cameraInput').click()">ថតរូប</button>
+      </div>
+      <input type="file" id="cameraInput" accept="image/*" capture="environment" onchange="handlePhoto(event)">
+
+      <div class="check-row">
+        <div class="check-icon" id="locIconWrap">📍</div>
+        <div class="check-text">
+          <b>ទីតាំង Check-in</b>
+          <span id="locStatusText">ត្រូវការទីតាំង GPS បច្ចុប្បន្ន</span>
+        </div>
+        <button class="mini-btn" id="locBtn" onclick="captureLocation()">យកទីតាំង</button>
+      </div>
+    </div>
+
+    <div class="sheet-actions">
+      <button class="btn btn-ghost" onclick="closeCompleteSheet()">បិទ</button>
+      <button class="btn btn-teal" id="confirmBtn" onclick="confirmDelivery()" disabled style="opacity:0.5;">✓ បញ្ជាក់ថាបានប្រគល់</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let deliveries = [];
+let nextNum = 1;
+let activeId = null;
+let pendingPhoto = null;
+let pendingLocation = null;
+
+// អនុគមន៍សម្រាប់រក្សាទុកទិន្នន័យ (Save Data) ទៅក្នុង LocalStorage
+function saveToStorage() {
+  localStorage.setItem('myDeliveries', JSON.stringify(deliveries));
+}
+
+// អនុគមន៍សម្រាប់ទាញយកទិន្នន័យ (Load Data) ពី LocalStorage
+function loadFromStorage() {
+  const data = localStorage.getItem('myDeliveries');
+  if (data) {
+    deliveries = JSON.parse(data);
+    // កំណត់លេខរៀង Tracking បន្ទាប់ដោយស្វ័យប្រវត្តិ
+    if (deliveries.length > 0) {
+      let maxNum = 0;
+      deliveries.forEach(d => {
+        const num = parseInt(d.trackingId.replace('TRK-', ''), 10);
+        if (num > maxNum) maxNum = num;
+      });
+      nextNum = maxNum + 1;
+    }
+  }
+}
+
+function esc(s){
+  if (!s) return '';
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+function render(){
+  const list = document.getElementById('list');
+  document.getElementById('statTotal').textContent = deliveries.length;
+  document.getElementById('statPending').textContent = deliveries.filter(d=>d.status==='pending').length;
+  document.getElementById('statOut').textContent = deliveries.filter(d=>d.status==='out').length;
+  document.getElementById('statDone').textContent = deliveries.filter(d=>d.status==='done').length;
+
+  if(deliveries.length===0){
+    list.innerHTML = '<div class="empty">មិនទាន់មានការដឹកជញ្ជូននៅឡើយទេ។<br>ចុច "+ បន្ថែមការដឹកជញ្ជូន" ខាងក្រោមដើម្បីចាប់ផ្តើម។</div>';
+    return;
+  }
+
+  list.innerHTML = deliveries.slice().reverse().map(d=>{
+    const badgeClass = d.status==='pending' ? 'pending' : d.status==='out' ? 'out' : 'done';
+    const badgeText = d.status==='pending' ? 'មិនទាន់ចេញ' : d.status==='out' ? 'កំពុងដឹក' : 'ប្រគល់រួច';
+    let actions = '';
+    
+    if(d.status==='pending'){
+      actions = `<div class="ticket-actions">
+        <button class="btn btn-ghost" onclick="setStatus('${d.id}','out')">ចេញដឹកជញ្ជូន</button>
+      </div>`;
+    } else if(d.status==='out'){
+      actions = `<div class="ticket-actions">
+        <button class="btn btn-accent" onclick="openCompleteSheet('${d.id}')">បញ្ជាក់ប្រគល់ជូន</button>
+      </div>`;
+    }
+    
+    let proof = '';
+    if(d.status==='done'){
+      const mapLink = `https://www.google.com/maps?q=${d.location.lat},${d.location.lng}`;
+      proof = `<div class="proof">
+        <img src="${d.photo}" alt="រូបភស្តុតាង">
+        <div class="proof-info">
+          ប្រគល់ជូនម៉ោង ${d.completedAt}<br>
+          <a href="${mapLink}" target="_blank" rel="noopener">មើលទីតាំងលើ Google Maps →</a>
+        </div>
+      </div>`;
+    }
+    return `<div class="ticket">
+      ${d.status==='done' ? '<div class="stamp">DELIVERED</div>' : ''}
+      <div class="ticket-body">
+        <div>
+          <div class="ticket-id mono">${esc(d.trackingId)}</div>
+          <div class="ticket-item">${esc(d.item)}</div>
+          <!-- បង្ហាញឈ្មោះ ភ្ជាប់ជាមួយលេខទូរសព្ទ -->
+          <div class="ticket-meta">
+            <span style="color:var(--text);">${esc(d.recipient)}</span> • ${esc(d.phone)}<br>
+            ${esc(d.address)}
+          </div>
+        </div>
+        <div class="badge ${badgeClass}">${badgeText}</div>
+      </div>
+      <div class="perf"></div>
+      ${actions}
+      ${proof}
+    </div>`;
+  }).join('');
+}
+
+function setStatus(id, status){
+  const d = deliveries.find(x=>x.id===id);
+  if(d) {
+    d.status = status;
+    saveToStorage(); // រក្សាទុកពេលដូរស្ថានភាព
+    render();
+  }
+}
+
+// Add delivery sheet
+function openAddSheet(){
+  document.getElementById('addBackdrop').classList.add('open');
+}
+function closeAddSheet(){
+  document.getElementById('addBackdrop').classList.remove('open');
+  document.getElementById('fItem').value='';
+  document.getElementById('fRecipient').value='';
+  document.getElementById('fPhone').value=''; // សម្អាតប្រអប់លេខទូរសព្ទ
+  document.getElementById('fAddress').value='';
+}
+function submitAdd(){
+  const item = document.getElementById('fItem').value.trim();
+  const recipient = document.getElementById('fRecipient').value.trim();
+  const phone = document.getElementById('fPhone').value.trim(); // ទាញយកលេខទូរសព្ទ
+  const address = document.getElementById('fAddress').value.trim();
+  
+  if(!item || !recipient || !phone || !address){
+    alert('សូមបំពេញគ្រប់ចន្លោះ (រាប់ទាំងលេខទូរសព្ទ)');
+    return;
+  }
+  const id = 'd'+Date.now();
+  const trackingId = 'TRK-' + String(nextNum++).padStart(4,'0');
+  
+  // បន្ថែម phone ចូលក្នុង object
+  deliveries.push({ id, trackingId, item, recipient, phone, address, status:'pending', photo:null, location:null, completedAt:null });
+  
+  saveToStorage(); // រក្សាទុកទិន្នន័យថ្មី
+  closeAddSheet();
+  render();
+}
+
+// Complete delivery sheet
+function openCompleteSheet(id){
+  activeId = id;
+  pendingPhoto = null;
+  pendingLocation = null;
+  const d = deliveries.find(x=>x.id===id);
+  document.getElementById('completeSubtitle').textContent = `${d.trackingId} — ${d.item}`;
+  document.getElementById('photoIconWrap').className = 'check-icon';
+  document.getElementById('photoIconWrap').innerHTML = '📷';
+  document.getElementById('photoStatusText').textContent = 'ត្រូវថតរូបផ្ទាល់ពេលប្រគល់ជូន';
+  document.getElementById('locIconWrap').className = 'check-icon';
+  document.getElementById('locIconWrap').textContent = '📍';
+  document.getElementById('locStatusText').textContent = 'ត្រូវការទីតាំង GPS បច្ចុប្បន្ន';
+  document.getElementById('locBtn').textContent = 'យកទីតាំង';
+  updateConfirmBtn();
+  document.getElementById('completeBackdrop').classList.add('open');
+}
+
+function closeCompleteSheet(){
+  document.getElementById('completeBackdrop').classList.remove('open');
+  activeId = null;
+}
+
+function handlePhoto(event){
+  const file = event.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e){
+    pendingPhoto = e.target.result;
+    const wrap = document.getElementById('photoIconWrap');
+    wrap.innerHTML = `<img class="photo-preview" src="${pendingPhoto}">`;
+    wrap.classList.add('ok');
+    document.getElementById('photoStatusText').textContent = 'បានថតរូបរួចរាល់';
+    updateConfirmBtn();
+  };
+  reader.readAsDataURL(file);
+}
+
+function captureLocation(){
+  if(!navigator.geolocation){
+    document.getElementById('locStatusText').textContent = 'ឧបករណ៍នេះមិនគាំទ្រ GPS ទេ';
+    return;
+  }
+  document.getElementById('locBtn').textContent = '...';
+  navigator.geolocation.getCurrentPosition(function(pos){
+    pendingLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+    document.getElementById('locIconWrap').classList.add('ok');
+    document.getElementById('locIconWrap').textContent = '✓';
+    document.getElementById('locStatusText').textContent =
+      `${pendingLocation.lat.toFixed(5)}, ${pendingLocation.lng.toFixed(5)}`;
+    document.getElementById('locBtn').textContent = 'យកម្តងទៀត';
+    updateConfirmBtn();
+  }, function(err){
+    document.getElementById('locStatusText').textContent = 'មិនអាចយកទីតាំងបានទេ — សូមអនុញ្ញាត GPS';
+    document.getElementById('locBtn').textContent = 'ព្យាយាមម្តងទៀត';
+  }, { enableHighAccuracy:true, timeout:12000 });
+}
+
+function updateConfirmBtn(){
+  const btn = document.getElementById('confirmBtn');
+  const ready = pendingPhoto && pendingLocation;
+  btn.disabled = !ready;
+  btn.style.opacity = ready ? '1' : '0.5';
+}
+
+function confirmDelivery(){
+  if(!activeId || !pendingPhoto || !pendingLocation) return;
+  const d = deliveries.find(x=>x.id===activeId);
+  d.status = 'done';
+  d.photo = pendingPhoto;
+  d.location = pendingLocation;
+  const now = new Date();
+  d.completedAt = now.toLocaleString('km-KH', { hour:'2-digit', minute:'2-digit', day:'2-digit', month:'2-digit', year: 'numeric' });
+  
+  saveToStorage(); // រក្សាទុករូបភាព និងទីតាំងបន្ទាប់ពីប្រគល់ជូន
+  closeCompleteSheet();
+  render();
+}
+
+// ចាប់ផ្តើមដំណើរការកម្មវិធី: ទាញយកទិន្នន័យ (បើសិនមាន) ហើយបង្ហាញ
+loadFromStorage();
+render();
+</script>
+</body>
+</html>
